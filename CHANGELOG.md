@@ -4,7 +4,16 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 follows [Semantic Versioning](https://semver.org/).
 
-## [0.3.9] - 2026-12-19
+## [0.3.10] - 2026-12-19
+
+### Fixed
+- **All chat text turned black on dark theme** whenever a light-themed
+  banner was pinned in chat (the gift-sub level banner, seen after a raid): theme
+  detection looked for Twitch's light-theme class anywhere in the page, so
+  a light-themed region nested inside a dark page switched the whole chat
+  to light-theme colors. The page's own theme class on `<html>` now decides.
+
+## [0.3.9] - 2026-12-12
 
 ### Fixed
 - **Role pills (MOD, VIP, HOST, ...) disappeared**: Twitch now wraps the
@@ -16,11 +25,6 @@ follows [Semantic Versioning](https://semver.org/).
   MOD pill.
 - **Founders showed SUB instead of the founder pill**, because the new
   founder alt text also mentions the subscription length.
-- **All chat text turned black on dark theme** whenever a light-themed
-  banner was pinned in chat (the gift-sub level banner, seen after a raid): theme
-  detection looked for Twitch's light-theme class anywhere in the page, so
-  a light-themed region nested inside a dark page switched the whole chat
-  to light-theme colors. The page's own theme class on `<html>` now decides.
 
 ## [0.3.7] — 2026-09-16
 
