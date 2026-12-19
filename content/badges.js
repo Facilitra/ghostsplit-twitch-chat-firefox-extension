@@ -66,42 +66,49 @@
   // ---- 1. alt → pill mapping ------------------------------------------------
   // Order matters: more specific matches first. Each entry has Spanish AND
   // English patterns since Twitch localizes alt text per user locale.
+  //
+  // Patterns are word matches (\b), NOT whole-string matches. Twitch wraps
+  // the role name in extra words that change over time: "Emblema Moderador",
+  // "Emblema Moderador principal" (lead mod), "Emblema Fundador, suscriptor
+  // durante 117 mes(es)". Anchoring on ^...$ silently dropped every pill
+  // when the "Emblema" prefix shipped.
 
   /** @type {Array<{match: RegExp, cls: string, label: string}>} */
   const BADGE_MAP = [
-    // broadcaster (channel owner) — alt: "Difusor" / "Broadcaster"
-    { match: /^(difusor|broadcaster)$/i, cls: "gs-badge-broadcaster", label: "HOST" },
+    // broadcaster (channel owner): "Difusor" / "Broadcaster"
+    { match: /\b(difusor|broadcaster)\b/i, cls: "gs-badge-broadcaster", label: "HOST" },
 
-    // moderator
-    { match: /^(moderador|moderator)$/i, cls: "gs-badge-moderator", label: "MOD" },
+    // global mod: must come BEFORE moderator, which would swallow it.
+    // No trailing \b so "Global Moderator" matches too.
+    { match: /\b(moderador global|global mod)/i, cls: "gs-badge-global_mod", label: "GMOD" },
 
-    // global mod
-    { match: /^(moderador global|global mod)$/i, cls: "gs-badge-global_mod", label: "GMOD" },
+    // moderator: also covers "Moderador principal" / "Lead Moderator"
+    { match: /\b(moderador|moderator)\b/i, cls: "gs-badge-moderator", label: "MOD" },
 
     // VIP
-    { match: /^vip$/i, cls: "gs-badge-vip", label: "VIP" },
+    { match: /\bvip\b/i, cls: "gs-badge-vip", label: "VIP" },
 
-    // founder
-    { match: /^(fundador|founder)$/i, cls: "gs-badge-founder", label: "FOUNDER" },
+    // founder: before subscriber, since the founder alt also says "suscriptor"
+    { match: /\b(fundador|founder)\b/i, cls: "gs-badge-founder", label: "FOUNDER" },
 
     // staff
-    { match: /^(staff|personal de twitch)$/i, cls: "gs-badge-staff", label: "STAFF" },
+    { match: /\b(staff|personal de twitch)\b/i, cls: "gs-badge-staff", label: "STAFF" },
 
     // admin
-    { match: /^(admin|administrador|administrator)$/i, cls: "gs-badge-admin", label: "ADMIN" },
+    { match: /\b(admin|administrador|administrator)\b/i, cls: "gs-badge-admin", label: "ADMIN" },
 
     // turbo
-    { match: /^turbo$/i, cls: "gs-badge-turbo", label: "TURBO" },
+    { match: /\bturbo\b/i, cls: "gs-badge-turbo", label: "TURBO" },
 
     // prime / premium gaming — labeled "PRM" rather than the truncation
     // default "PRI" (which would be misread as a partial word). PRM is
     // the conventional consonants-only abbreviation. At 3 chars it sits
     // under BADGE_LABEL_MAX, so no truncation marker is added; the
     // browser tooltip still shows the original Twitch alt on hover.
-    { match: /^(prime|prime gaming|premium)$/i, cls: "gs-badge-premium", label: "PRM" },
+    { match: /\b(prime|premium)\b/i, cls: "gs-badge-premium", label: "PRM" },
 
     // cheer / bits — alt: "cheer 100", "cheer 1000", "cheer 5000", etc.
-    { match: /^cheer\s*\d+/i, cls: "gs-badge-bits", label: "BITS" },
+    { match: /\bcheer\s*\d+/i, cls: "gs-badge-bits", label: "BITS" },
 
     // subscriber — must be LAST in the sub-related group. Alt and
     // aria-label examples we've observed in the wild:
@@ -1059,10 +1066,18 @@
   // entire light-theme block. Instead we detect here and own the class.
   //
   // Detection order:
-  //   1. Twitch's own theme class anywhere in the doc (works when present).
-  //   2. Computed body background luminance (works regardless of class name).
+  //   1. Twitch's theme class on <html> itself. This is the page theme and
+  //      it wins. Twitch also nests forced-theme regions inside the page
+  //      (the gift-sub level banner pinned in chat, the player overlay), so a
+  //      document-wide match can find a light region on a dark page and
+  //      turn all chat text black.
+  //   2. Twitch's theme class anywhere in the doc (only if <html> has none).
+  //   3. Computed body background luminance (works regardless of class name).
 
   function isLightTheme() {
+    const root = document.documentElement.classList;
+    if (root.contains("tw-root--theme-dark")) return false;
+    if (root.contains("tw-root--theme-light")) return true;
     if (document.querySelector(".tw-root--theme-light")) return true;
     if (document.querySelector(".tw-root--theme-dark")) return false;
     // Fallback: the chat panel inherits its surface from <body>. If body

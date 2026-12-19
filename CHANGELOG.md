@@ -4,6 +4,24 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 follows [Semantic Versioning](https://semver.org/).
 
+## [0.3.9] - 2026-12-19
+
+### Fixed
+- **Role pills (MOD, VIP, HOST, ...) disappeared**: Twitch now wraps the
+  badge alt text ("Emblema Moderador" in Spanish, "Moderator badge" in
+  English), so the whole-string role patterns stopped matching and the
+  badges were hidden with no pill. Roles are now matched as words anywhere
+  in the alt text.
+- **Lead moderators** ("Moderador principal" / "Lead Moderator") get the
+  MOD pill.
+- **Founders showed SUB instead of the founder pill**, because the new
+  founder alt text also mentions the subscription length.
+- **All chat text turned black on dark theme** whenever a light-themed
+  banner was pinned in chat (the gift-sub level banner, seen after a raid): theme
+  detection looked for Twitch's light-theme class anywhere in the page, so
+  a light-themed region nested inside a dark page switched the whole chat
+  to light-theme colors. The page's own theme class on `<html>` now decides.
+
 ## [0.3.7] — 2026-09-16
 
 ### Fixed
